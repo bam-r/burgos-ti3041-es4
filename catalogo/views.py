@@ -660,5 +660,40 @@ def api_detalle_producto(request, id):
     serializer = ProductoSerializer(producto)
     return Response(serializer.data, status=status.HTTP_200_OK)
 
+@api_view(['POST'])
+def api_crear_producto(request):
+    serializer = ProductoSerializer(data=request.data)
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+@api_view(['PUT', 'PATCH'])
+def api_actualizar_producto(request, id):
+    try:
+        producto = Producto.objects.get(pk=id)
+    except Producto.DoesNotExist:
+        return Response(
+            {'detail': 'Producto no encontrado.'},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+    serializer = ProductoUpdateSerializer(producto, data=request.data, partial=True)
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+@api_view(['DELETE'])
+def api_eliminar_producto(request, id):
+    try:
+        producto = Producto.objects.get(pk=id)
+    except Producto.DoesNotExist:
+        return Response(
+            {'detail': 'Producto no encontrado.'},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+    producto.delete()
+    return Response(
+        {'detail': 'Producto eliminado correctamente.'},
+        status=status.HTTP_200_OK
+    )

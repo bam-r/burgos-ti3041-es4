@@ -25,4 +25,7 @@ urlpatterns = [
     path('editar-usuario/<int:usuario_id>/', views.editar_usuario, name='editar_usuario'),
     path('retirar-usuario/<int:usuario_id>/', views.retirar_usuario, name='retirar_usuario'),
     path('reactivar-usuario/<int:usuario_id>/', views.reactivar_usuario, name='reactivar_usuario'),
+    # API REST (DRF) - Productos
+    path('api/productos/', views.api_lista_productos, name='api_productos_lista'),
+    path('api/productos/<int:id>/', views.api_detalle_producto, name='api_productos_detalle'),
 ]

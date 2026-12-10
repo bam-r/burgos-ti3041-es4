@@ -3,8 +3,12 @@ from django.db.models import Avg, Count, F, Sum
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render, redirect
 from django.views.decorators.csrf import csrf_exempt
+from rest_framework import status
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
 from .forms import ConsultaClienteForm
 from .models import Producto, Usuario, ConsultaCliente
+from .serializers import ProductoSerializer
 
 carrito = {} 
 visitas_pagina = 0
@@ -635,5 +639,26 @@ def solicitudes_admin(request):
         'carrito_cantidad': datos_carrito['cantidad_total'],
         'usuario': usuario,
     })
+
+
+@api_view(['GET'])
+def api_lista_productos(request):
+    productos = Producto.objects.all()
+    serializer = ProductoSerializer(productos, many=True)
+    return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+@api_view(['GET'])
+def api_detalle_producto(request, id):
+    try:
+        producto = Producto.objects.get(pk=id)
+    except Producto.DoesNotExist:
+        return Response(
+            {'detail': 'Producto no encontrado.'},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+    serializer = ProductoSerializer(producto)
+    return Response(serializer.data, status=status.HTTP_200_OK)
+
 
 

@@ -219,3 +219,65 @@ class CatalogoDatabaseViewsTests(TestCase):
 		self.assertContains(home_user, 'Usuario Prueba')
 
 
+class ProductoAPITests(TestCase):
+	def setUp(self):
+		self.producto_activo = Producto.objects.create(
+			nombre='Taladro Percutor',
+			categoria='Herramientas eléctricas',
+			precio=59990,
+			stock=10,
+			imagen='/static/catalogo/img/sin-imagen.jpg',
+			activo=True,
+		)
+		self.producto_inactivo = Producto.objects.create(
+			nombre='Sierra Descontinuada',
+			categoria='Herramientas manuales',
+			precio=19990,
+			stock=0,
+			imagen='/static/catalogo/img/sin-imagen.jpg',
+			activo=False,
+		)
+
+	def test_api_lista_productos_retorna_json_200(self):
+		response = self.client.get('/api/productos/', HTTP_ACCEPT='application/json')
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(response['Content-Type'], 'application/json')
+		data = response.json()
+		self.assertEqual(len(data), 2)
+		self.assertEqual(data[0]['id'], self.producto_activo.id)
+		self.assertEqual(data[0]['nombre'], 'Taladro Percutor')
+		self.assertEqual(data[0]['categoria'], 'Herramientas eléctricas')
+		self.assertEqual(data[0]['precio'], 59990)
+		self.assertEqual(data[0]['stock'], 10)
+		self.assertTrue(data[0]['activo'])
+		self.assertEqual(data[1]['id'], self.producto_inactivo.id)
+		self.assertFalse(data[1]['activo'])
+
+	def test_api_detalle_producto_existente_retorna_json_200(self):
+		response = self.client.get(
+			f'/api/productos/{self.producto_activo.id}/',
+			HTTP_ACCEPT='application/json',
+		)
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(response['Content-Type'], 'application/json')
+		self.assertEqual(
+			response.json(),
+			{
+				'id': self.producto_activo.id,
+				'nombre': 'Taladro Percutor',
+				'categoria': 'Herramientas eléctricas',
+				'precio': 59990,
+				'stock': 10,
+				'imagen': '/static/catalogo/img/sin-imagen.jpg',
+				'activo': True,
+			},
+		)
+
+	def test_api_detalle_producto_inexistente_retorna_json_404(self):
+		response = self.client.get('/api/productos/99999/', HTTP_ACCEPT='application/json')
+		self.assertEqual(response.status_code, 404)
+		self.assertEqual(response['Content-Type'], 'application/json')
+		self.assertIn('detail', response.json())
+
+
+
